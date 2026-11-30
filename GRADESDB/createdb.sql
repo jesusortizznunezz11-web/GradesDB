@@ -14,7 +14,7 @@ DROP TABLE IF EXISTS subjects;
 DROP TABLE IF EXISTS groups;
 DROP TABLE IF EXISTS students_groups;
 DROP TABLE IF EXISTS grades;
-DROP TABLE IF EXISTS subject_enrollments;
+DROP TABLE IF EXISTS students_subjects;
 DROP TABLE IF EXISTS teaching_loads;
 SET FOREIGN_KEY_CHECKS = 1;
 
@@ -104,7 +104,7 @@ CREATE TABLE grades (
 );
 
 -- 7. MATRICULAS (Hija de students y subjects)
-CREATE TABLE subject_enrollments (
+CREATE TABLE students_subjects (
     student_id INT,
     subject_id INT,
     PRIMARY KEY (student_id, subject_id),

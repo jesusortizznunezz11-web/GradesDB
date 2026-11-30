@@ -12,8 +12,8 @@ BEGIN
     -- Eliminar datos adicionales si ya existen (hacer el procedimiento idempotente)
     DELETE FROM grades WHERE grade_id >= 36;
     DELETE FROM teaching_loads WHERE group_id >= 4;
-    DELETE FROM group_enrollments WHERE group_id >= 4;
-    DELETE FROM subject_enrollments WHERE subject_id >= 18 OR (student_id >= 6 AND subject_id IN (1, 2, 10));
+    DELETE FROM students_groups WHERE group_id >= 4;
+    DELETE FROM subject_students_groups WHERE subject_id >= 18 OR (student_id >= 6 AND subject_id IN (1, 2, 10));
     DELETE FROM groups WHERE group_id >= 4;
     DELETE FROM subjects WHERE subject_id >= 18;
 
@@ -74,7 +74,7 @@ BEGIN
 
     -- Matricular estudiantes en asignaturas adicionales (ANTES de añadirlos a grupos)
     -- RN07: Un alumno sólo puede pertenecer a grupos de asignaturas en las que está matriculado
-    INSERT INTO subject_enrollments (student_id, subject_id) VALUES
+    INSERT INTO subject_students_groups (student_id, subject_id) VALUES
         (6, 1), (7, 1), (8, 1), (9, 1), (10, 1),
         (11, 1), (12, 1), (13, 1), (14, 1), (15, 1),
         (16, 1), (17, 1), (18, 1), (19, 1), (20, 1),
@@ -83,7 +83,7 @@ BEGIN
         (6, 2), (7, 2), (8, 2), (9, 2), (10, 2);
 
     -- Más matrículas en grupos para LEFT JOIN y análisis
-    INSERT INTO group_enrollments (student_id, group_id) VALUES
+    INSERT INTO students_groups (student_id, group_id) VALUES
         -- Estudiantes en grupos de FP (subject_id = 1)
         (6, 4), (7, 4), (8, 4), (9, 4), (10, 4),
         (11, 4), (12, 4), (13, 4), (14, 4), (15, 4),

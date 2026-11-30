@@ -1,7 +1,4 @@
 
--- Autor: [Jesús Ortiz Núñez]
--- Fecha: Octubre 2026
--- Descripción: Consultas SQL de ejemplo para GradesDB
 USE grades;
 
 
