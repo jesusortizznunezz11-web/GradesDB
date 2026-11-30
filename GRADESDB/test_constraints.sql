@@ -86,7 +86,59 @@ BEGIN
 END //
 DELIMITER ;
 
--- Orquestador provisional: ejecuta los tests y muestra los resultados
+-- Test RN13: Los años de un grado están entre 3 y 6
+DELIMITER //
+CREATE OR REPLACE PROCEDURE p_test_rn13_degree_years()
+BEGIN
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+        CALL p_log_test('RN13', 'RN13: Los grados deben tener entre 3 y 6 años', 'PASS');
+    CALL p_populate();
+    INSERT INTO degrees (degree_id, degree_name, duration_years)
+    VALUES (10, 'Grado Experimental', 2);
+    CALL p_log_test('RN13', 'ERROR: Se permitió un grado con años fuera de rango', 'FAIL');
+END //
+DELIMITER ;
+
+-- Test RN14: El DNI tiene 8 números y una letra
+DELIMITER //
+CREATE OR REPLACE PROCEDURE p_test_rn14_dni_format()
+BEGIN
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+        CALL p_log_test('RN14', 'RN14: El DNI debe tener 8 dígitos y una letra', 'PASS');
+    CALL p_populate();
+    INSERT INTO people (person_id, dni, first_name, last_name, age, email)
+    VALUES (106, 'INVALIDO', 'DNI', 'Incorrecto', 30, 'dni@us.es');
+    CALL p_log_test('RN14', 'ERROR: Se permitió un DNI con formato inválido', 'FAIL');
+END //
+DELIMITER ;
+
+-- Test RN15: El año académico está entre 2000 y 2100
+DELIMITER //
+CREATE OR REPLACE PROCEDURE p_test_rn15_academic_year()
+BEGIN
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+        CALL p_log_test('RN15', 'RN15: El año académico debe estar entre 2000 y 2100', 'PASS');
+    CALL p_populate();
+    INSERT INTO groups (group_id, subject_id, group_name, activity, academic_year)
+    VALUES (20, 12, 'MD-T2025', 'Teoría', 1999);
+    CALL p_log_test('RN15', 'ERROR: Se permitió un año académico fuera de rango', 'FAIL');
+END //
+DELIMITER ;
+
+-- Test RN16: El curso de una asignatura está entre 1 y 6
+DELIMITER //
+CREATE OR REPLACE PROCEDURE p_test_rn16_course_range()
+BEGIN
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+        CALL p_log_test('RN16', 'RN16: El curso debe estar entre 1 y 6', 'PASS');
+    CALL p_populate();
+    INSERT INTO subjects (subject_id, degree_id, subject_name, acronym, credits, course, subject_type)
+    VALUES (30, 3, 'Asignatura Fuera de Curso', 'AFC', 6, 0, 'Obligatoria');
+    CALL p_log_test('RN16', 'ERROR: Se permitió un curso fuera de rango', 'FAIL');
+END //
+DELIMITER ;
+
+
 DELIMITER //
 CREATE OR REPLACE PROCEDURE p_run_tests()
 BEGIN
@@ -96,10 +148,14 @@ BEGIN
     CALL p_test_rn10_subject_credits();
     CALL p_test_rn11_grade_range();
     CALL p_test_rn12_people_age();
+    CALL p_test_rn13_degree_years();
+    CALL p_test_rn14_dni_format();
+    CALL p_test_rn15_academic_year();
+    CALL p_test_rn16_course_range();
 
     SELECT * FROM test_results ORDER BY execution_time, test_id;
     SELECT test_status, COUNT(*) AS total FROM test_results GROUP BY test_status;
 END //
 DELIMITER ;
 
-CALL p_run_tests();	
+CALL p_run_tests();
