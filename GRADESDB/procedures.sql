@@ -124,3 +124,43 @@ BEGIN
 END //
 
 DELIMITER ;
+
+CREATE OR REPLACE PROCEDURE p_create_group_with_teaching_load(
+    IN p_subject_id INT,
+    IN p_group_name VARCHAR(40),
+    IN p_activity VARCHAR(15),
+    IN p_academic_year YEAR,
+    IN p_professor_id INT,
+    IN p_credits DECIMAL(4,1)
+)
+BEGIN
+    DECLARE v_group_id INT;
+
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        RESIGNAL;
+    END;
+
+    START TRANSACTION;
+
+    INSERT INTO groups(subject_id, group_name, activity, academic_year)
+    VALUES (p_subject_id, p_group_name, p_activity, p_academic_year);
+
+    SET v_group_id = LAST_INSERT_ID();
+
+    INSERT INTO teaching_loads(professor_id, group_id, credits)
+    VALUES (p_professor_id, v_group_id, p_credits);
+
+    COMMIT;
+END //
+
+
+CALL p_populate();
+CALL p_delete_student_grades('10000016R');
+CALL p_student_average(6, @media); SELECT @media;
+CALL p_boost_group_grades(1, 'Segunda');
+CALL p_assign_honors(1, 'Primera');
+CALL p_create_group_with_teaching_load(12, 'T1', 'Teoría', 2024, 2, 3.0);
+CALL p_create_group_with_teaching_load(12, 'L1', 'Laboratorio', 2024, 9999, 1.5);  -- debe dar error 1452
+SELECT * FROM groups WHERE subject_id = 12;  -- solo T1, sin L1
